@@ -1,6 +1,6 @@
 # Rapport — Lab 4 : packaging du modèle
 
-Binôme : TODO · Dataset : german-credit (`name` de dataset.yaml) · Modèle : `scoring-model` v11
+Binôme : Med Aziz Rmili · Safe Bouzidi · Dataset : german-credit (`name` de dataset.yaml) · Modèle : `scoring-model` v11
 
 ## 1. Comparatif des tailles
 
