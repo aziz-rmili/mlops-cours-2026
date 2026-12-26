@@ -103,6 +103,7 @@ def version():
     # Lab 5 : quelle version de l'image a répondu ?
     return {"version": API_VERSION, "model_version": MODEL_VERSION}
 
+
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: PredictRequest):
     try:

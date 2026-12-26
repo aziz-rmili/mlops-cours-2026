@@ -6,15 +6,12 @@ from sklearn.model_selection import train_test_split
 
 from src.dataset_config import load_config
 
-
 PROCESSED = Path("data/processed")
 
 
 def main() -> None:
     cfg = load_config()
-    params = yaml.safe_load(
-        Path("params.yaml").read_text(encoding="utf-8")
-    )["prepare"]
+    params = yaml.safe_load(Path("params.yaml").read_text(encoding="utf-8"))["prepare"]
 
     id_col = params["id_column"]
 

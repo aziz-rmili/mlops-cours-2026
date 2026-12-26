@@ -21,12 +21,8 @@ cfg = load_config(ROOT / "dataset.yaml")
 # Même version et même seuil que l'image FastAPI (écrits par export_onnx.py)
 meta = json.loads((ROOT / "packaging/model/metadata.json").read_text())
 
-mlflow.set_tracking_uri(
-    os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000")
-)
-model = mlflow.sklearn.load_model(
-    f"models:/{meta['model_name']}/{meta['model_version']}"
-)
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000"))
+model = mlflow.sklearn.load_model(f"models:/{meta['model_name']}/{meta['model_version']}")
 
 saved = bentoml.sklearn.save_model(
     "scoring_model",  # nom BentoML : identifiant Python, pas de tiret
