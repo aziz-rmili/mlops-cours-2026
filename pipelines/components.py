@@ -136,7 +136,6 @@ def detect_drift(
     return bool(summary["drift_detected"])
 
 
-
 @dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
 def train_model(
     raw_data: Input[Dataset],
@@ -165,13 +164,20 @@ def train_model(
     run_stage(
         "src.train",
         args=[
-            "--model", model_type,
-            "--C", C,
-            "--class_weight", class_weight,
-            "--n_estimators", n_estimators,
-            "--max_depth", max_depth,
-            "--learning_rate", learning_rate,
-            "--random_state", random_state,
+            "--model",
+            model_type,
+            "--C",
+            C,
+            "--class_weight",
+            class_weight,
+            "--n_estimators",
+            n_estimators,
+            "--max_depth",
+            max_depth,
+            "--learning_rate",
+            learning_rate,
+            "--random_state",
+            random_state,
         ],
         inputs={
             cfg.raw_path: raw_data.path,
@@ -233,7 +239,6 @@ def evaluate_model(
     )
     MlflowClient(mlflow_uri).log_dict(run_id, results, str(METRICS_JSON))
     return float(results[cfg.primary_metric])
-
 
 
 # pipelines/components.py — à ajouter après evaluate_model

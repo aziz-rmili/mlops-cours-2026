@@ -43,9 +43,7 @@ def execute(module: str, args, workdir: Path, env: dict | None = None) -> None:
     """Lance python -m <module> <args> dans workdir, avec le code et le contrat du projet."""
     shutil.copyfile(ROOT / "params.yaml", workdir / "params.yaml")
     run_env = {**os.environ, **(env or {})}
-    run_env["PYTHONPATH"] = os.pathsep.join(
-        filter(None, [str(ROOT), os.getenv("PYTHONPATH")])
-    )
+    run_env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT), os.getenv("PYTHONPATH")]))
     config = Path(os.getenv("DATASET_CONFIG", ROOT / "dataset.yaml")).resolve()
     run_env["DATASET_CONFIG"] = str(config)
     cmd = [sys.executable, "-m", module, *map(str, args)]
@@ -79,6 +77,7 @@ def run_stage(module: str, args=(), inputs=None, outputs=None, env=None) -> None
 
 # --- Airflow : dossier de travail du run, sur S3 (ou en local pour tester) ---------------
 
+
 def _s3(workspace: str):
     """Client S3 (endpoint et identifiants lus dans l'environnement), bucket, préfixe."""
     import boto3
@@ -97,9 +96,7 @@ def pull(workspace: str, work: Path) -> None:
     s3, bucket, prefix = _s3(workspace)
     if bucket not in [b["Name"] for b in s3.list_buckets()["Buckets"]]:
         s3.create_bucket(Bucket=bucket)
-    for page in s3.get_paginator("list_objects_v2").paginate(
-        Bucket=bucket, Prefix=f"{prefix}/"
-    ):
+    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=f"{prefix}/"):
         for obj in page.get("Contents", []):
             target = work / obj["Key"].removeprefix(f"{prefix}/")
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -109,24 +106,17 @@ def pull(workspace: str, work: Path) -> None:
 def snapshot(work: Path) -> dict[Path, int]:
     """Fichiers de sortie présents et leur date de modification."""
     return {
-        p: p.stat().st_mtime_ns
-        for d in OUTPUT_DIRS
-        for p in (work / d).rglob("*")
-        if p.is_file()
+        p: p.stat().st_mtime_ns for d in OUTPUT_DIRS for p in (work / d).rglob("*") if p.is_file()
     }
 
 
 def push(work: Path, workspace: str, before: dict[Path, int]) -> None:
     """Publie les fichiers créés ou modifiés par l'étape."""
-    changed = [
-        p for p, mtime in snapshot(work).items() if before.get(p) != mtime
-    ]
+    changed = [p for p, mtime in snapshot(work).items() if before.get(p) != mtime]
     if workspace.startswith("s3://"):
         s3, bucket, prefix = _s3(workspace)
         for p in changed:
-            s3.upload_file(
-                str(p), bucket, f"{prefix}/{p.relative_to(work).as_posix()}"
-            )
+            s3.upload_file(str(p), bucket, f"{prefix}/{p.relative_to(work).as_posix()}")
     else:
         for p in changed:
             copy(p, Path(workspace) / p.relative_to(work))
@@ -153,12 +143,8 @@ def main() -> None:
         description="Exécute une étape du projet (task Airflow)", allow_abbrev=False
     )
     parser.add_argument("module", help="étape à lancer, ex. src.prepare")
-    parser.add_argument(
-        "--workspace", required=True, help="s3://bucket/préfixe ou dossier"
-    )
-    parser.add_argument(
-        "--xcom", action="store_true", help=f"résumé écrit dans {XCOM_FILE}"
-    )
+    parser.add_argument("--workspace", required=True, help="s3://bucket/préfixe ou dossier")
+    parser.add_argument("--xcom", action="store_true", help=f"résumé écrit dans {XCOM_FILE}")
     opts, args = parser.parse_known_args()
     args = [a for a in args if a != "--"]
 

@@ -16,9 +16,7 @@ ENV = {
     "AWS_DEFAULT_REGION": "us-east-1",
 }
 
-S3_CREDENTIALS = k8s.V1EnvFromSource(
-    secret_ref=k8s.V1SecretEnvSource(name="s3-credentials")
-)
+S3_CREDENTIALS = k8s.V1EnvFromSource(secret_ref=k8s.V1SecretEnvSource(name="s3-credentials"))
 
 
 def stage(task_id: str, module: str, *args: str, xcom=False, memory="1Gi", retries=0):
@@ -55,7 +53,6 @@ with DAG(
     },
     tags=["mlops", "lab2"],
 ) as dag:
-
     ingest = stage("ingest", "src.download", retries=3)
     validate = stage("validate", "src.validate_data", memory="512Mi")
     prepare = stage("prepare", "src.prepare")
