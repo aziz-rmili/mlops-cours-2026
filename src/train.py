@@ -21,29 +21,6 @@ import shutil
 from importlib.metadata import version
 from pathlib import Path
 
-# Fichier : src/train.py
-"""Entraîne un modèle de scoring et trace le run dans MLflow (expérience « scoring »).
-
-Hyper-paramètres par défaut : params.yaml (section train) ; les options de la ligne de
-commande les surchargent (utilisé par src/grid_search.py). Le modèle enregistré est un
-Pipeline scikit-learn complet (prétraitement décrit par dataset.yaml + estimateur) : il
-prend en entrée les colonnes brutes, exactement comme l'API de prédiction des labs 4-5.
-
-Les métriques de décision (F1, précision, rappel, coût métier) sont calculées au seuil
-qui minimise le coût métier (cfg.cost_threshold), pas à 0,5 : ce seuil est loggé en
-paramètre `decision_threshold` et rangé dans les métadonnées du modèle.
-
-Sorties : un run MLflow (params, métriques, tags, modèle) et une copie locale du modèle
-au format MLflow dans models/model/ (sortie DVC, relue par src/evaluate.py).
-"""
-
-import argparse
-import hashlib
-import os
-import shutil
-from importlib.metadata import version
-from pathlib import Path
-
 import mlflow
 import numpy as np
 import pandas as pd
@@ -63,6 +40,7 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 
 from src.dataset_config import DatasetConfig, load_config
+
 EXPERIMENT = "scoring"
 TRAIN_CSV = Path("data/processed/train.csv")
 TEST_CSV = Path("data/processed/test.csv")
@@ -113,6 +91,8 @@ def build_model(cfg: DatasetConfig, model_type: str, hyperparams: dict, seed: in
     return Pipeline(
         [("preprocess", cfg.build_preprocessor()), ("model", cls(**hyperparams, **extra))]
     )
+
+
 def decision_threshold(cfg: DatasetConfig, class_weight, y_train: pd.Series) -> float:
     """Seuil qui minimise le coût métier de dataset.yaml (et non 0,5).
 
@@ -140,6 +120,8 @@ def compute_metrics(cfg: DatasetConfig, y_true, proba, threshold: float) -> dict
 def file_md5(path: str | Path) -> str:
     """Empreinte MD5 du fichier brut : la même que celle que DVC écrit dans dvc.lock."""
     return hashlib.md5(Path(path).read_bytes()).hexdigest()
+
+
 def main() -> None:
     args = parse_args()
     cfg = load_config()
