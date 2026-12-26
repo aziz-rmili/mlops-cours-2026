@@ -46,7 +46,7 @@ t() {
 }
 
 # Lance la venv du repo sans la resynchroniser.
-py() { t 120 uv run --no-sync python "$@"; }
+py() { t 120 uv run --active --no-sync python "$@"; }
 
 # check "libellé" "indice en cas d'échec" commande [args...]
 check() {
@@ -264,14 +264,20 @@ EOF
 }
 airflow_up() { t 20 "${AF[@]}" ps --services --status running 2>/dev/null | grep -qx airflow-scheduler; }
 airflow_live_ok() {
+  local container="airflow-airflow-scheduler-1"
   local errors dags runs
-  errors=$(t 90 "${AF[@]}" exec -T airflow-scheduler airflow dags list-import-errors -o json \
-    2>/dev/null | tail -n 1)
+
+  errors=$(timeout 20 docker exec "$container" \
+    airflow dags list-import-errors -o json 2>/dev/null) || return 1
+
   ! grep -q "scoring_dag" <<<"$errors" || return 1
-  dags=$(t 90 "${AF[@]}" exec -T airflow-scheduler airflow dags list -o json 2>/dev/null |
-    tail -n 1)
-  runs=$(t 90 "${AF[@]}" exec -T airflow-scheduler airflow dags list-runs scoring_dag \
-    --state success -o json 2>/dev/null | tail -n 1)
+
+  dags=$(timeout 20 docker exec "$container" \
+    airflow dags list -o json 2>/dev/null) || return 1
+
+  runs=$(timeout 20 docker exec "$container" \
+    airflow dags list-runs scoring_dag --state success -o json 2>/dev/null) || return 1
+
   py - "$dags" "$runs" <<'EOF'
 import json
 import sys
